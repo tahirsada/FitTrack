@@ -8,6 +8,7 @@
 
 function layout_header(string $title, string $activePage = ''): void {
     $appName = APP_NAME;
+    $base    = base_url();
     ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -30,8 +31,16 @@ function layout_header(string $title, string $activePage = ''): void {
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
 
+    <!-- PWA: installable app -->
+    <link rel="manifest" href="<?= $base ?>/manifest.webmanifest">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="<?= $base ?>/assets/icons/icon-192.png">
+
+    <!-- Portable base path for client-side fetches -->
+    <script>window.FT_BASE = <?= json_encode($base) ?>;</script>
+
     <!-- Custom CSS -->
-    <link href="/gym/assets/css/style.css" rel="stylesheet">
+    <link href="<?= $base ?>/assets/css/style.css" rel="stylesheet">
 </head>
 <body>
 
@@ -51,8 +60,8 @@ function layout_header(string $title, string $activePage = ''): void {
         <div class="nav-section-label">Main</div>
         <?php
         $navItems = [
-            ['href' => '/gym/index.php',     'icon' => 'bi-speedometer2',    'label' => 'Dashboard',        'key' => 'dashboard'],
-            ['href' => '/gym/today.php',      'icon' => 'bi-plus-circle-fill','label' => "Today's Progress", 'key' => 'today'],
+            ['href' => "$base/index.php",     'icon' => 'bi-speedometer2',    'label' => 'Dashboard',        'key' => 'dashboard'],
+            ['href' => "$base/today.php",      'icon' => 'bi-plus-circle-fill','label' => "Today's Progress", 'key' => 'today'],
         ];
         foreach ($navItems as $item): ?>
         <a href="<?= $item['href'] ?>" class="nav-item <?= $activePage === $item['key'] ? 'active' : '' ?>">
@@ -67,10 +76,10 @@ function layout_header(string $title, string $activePage = ''): void {
         <div class="nav-section-label mt-3">Tracking</div>
         <?php
         $trackItems = [
-            ['href' => '/gym/workouts.php',  'icon' => 'bi-activity',        'label' => 'Workouts',         'key' => 'workouts'],
-            ['href' => '/gym/diet.php',       'icon' => 'bi-egg-fried',       'label' => 'Diet & Nutrition', 'key' => 'diet'],
-            ['href' => '/gym/weight.php',     'icon' => 'bi-graph-up-arrow',  'label' => 'Weight & Body',    'key' => 'weight'],
-            ['href' => '/gym/goals.php',      'icon' => 'bi-trophy-fill',     'label' => 'Goals',            'key' => 'goals'],
+            ['href' => "$base/workouts.php",  'icon' => 'bi-activity',        'label' => 'Workouts',         'key' => 'workouts'],
+            ['href' => "$base/diet.php",       'icon' => 'bi-egg-fried',       'label' => 'Diet & Nutrition', 'key' => 'diet'],
+            ['href' => "$base/weight.php",     'icon' => 'bi-graph-up-arrow',  'label' => 'Weight & Body',    'key' => 'weight'],
+            ['href' => "$base/goals.php",      'icon' => 'bi-trophy-fill',     'label' => 'Goals',            'key' => 'goals'],
         ];
         foreach ($trackItems as $item): ?>
         <a href="<?= $item['href'] ?>" class="nav-item <?= $activePage === $item['key'] ? 'active' : '' ?>">
@@ -82,8 +91,8 @@ function layout_header(string $title, string $activePage = ''): void {
         <div class="nav-section-label mt-3">Insights</div>
         <?php
         $insightItems = [
-            ['href' => '/gym/analytics.php', 'icon' => 'bi-bar-chart-line-fill','label' => 'Analytics',     'key' => 'analytics'],
-            ['href' => '/gym/ai_coach.php',  'icon' => 'bi-robot',           'label' => 'AI Coach',         'key' => 'ai_coach'],
+            ['href' => "$base/analytics.php", 'icon' => 'bi-bar-chart-line-fill','label' => 'Analytics',     'key' => 'analytics'],
+            ['href' => "$base/ai_coach.php",  'icon' => 'bi-robot',           'label' => 'AI Coach',         'key' => 'ai_coach'],
         ];
         foreach ($insightItems as $item): ?>
         <a href="<?= $item['href'] ?>" class="nav-item <?= $activePage === $item['key'] ? 'active' : '' ?>">
@@ -93,7 +102,7 @@ function layout_header(string $title, string $activePage = ''): void {
         <?php endforeach; ?>
 
         <div class="nav-section-label mt-3">Account</div>
-        <a href="/gym/profile.php" class="nav-item <?= $activePage === 'profile' ? 'active' : '' ?>">
+        <a href="<?= $base ?>/profile.php" class="nav-item <?= $activePage === 'profile' ? 'active' : '' ?>">
             <i class="bi bi-person-circle"></i>
             <span>Profile & Settings</span>
         </a>
@@ -119,7 +128,7 @@ function layout_header(string $title, string $activePage = ''): void {
             <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light mode" title="Toggle theme">
                 <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
             </button>
-            <a href="/gym/today.php" class="btn-log-quick" title="Log today's progress">
+            <a href="<?= $base ?>/today.php" class="btn-log-quick" title="Log today's progress">
                 <i class="bi bi-plus-lg"></i>
             </a>
         </div>
@@ -131,6 +140,7 @@ function layout_header(string $title, string $activePage = ''): void {
 }
 
 function layout_footer(): void {
+    $base = base_url();
     ?>
     </main><!-- /page-content -->
 </div><!-- /main-wrapper -->
@@ -139,7 +149,16 @@ function layout_footer(): void {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
 <!-- Global App JS -->
-<script src="/gym/assets/js/app.js"></script>
+<script src="<?= $base ?>/assets/js/app.js"></script>
+
+<!-- PWA: register the service worker for offline shell + installability -->
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register(window.FT_BASE + '/service-worker.js').catch(() => {});
+    });
+}
+</script>
 
 </body>
 </html>

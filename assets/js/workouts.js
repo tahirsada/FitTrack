@@ -112,7 +112,7 @@ function renderTable(workouts) {
     const el = document.getElementById('workoutTableWrap');
     if (!workouts || workouts.length === 0) {
         el.innerHTML = emptyStateHTML('bi-activity', 'No workouts logged', 'Start by logging your first exercise!',
-            `<a href="/gym/today.php" class="btn btn-primary btn-sm">Log Now</a>`);
+            `<a href="${ftUrl('/today.php')}" class="btn btn-primary btn-sm">Log Now</a>`);
         return;
     }
 

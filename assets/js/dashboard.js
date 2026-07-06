@@ -374,7 +374,7 @@ function renderGoals(goals, profile) {
         el.innerHTML = `
             <div class="empty-state" style="padding:24px 0">
                 <div class="empty-state-icon" style="font-size:2rem"><i class="bi bi-trophy"></i></div>
-                <p style="margin:0" class="fs-sm">No active goals. <a href="/gym/goals.php">Set one!</a></p>
+                <p style="margin:0" class="fs-sm">No active goals. <a href="${ftUrl('/goals.php')}">Set one!</a></p>
             </div>`;
         return;
     }
@@ -408,7 +408,7 @@ function renderRecentWorkouts(workouts) {
         el.innerHTML = `
             <div class="empty-state" style="padding:24px 0">
                 <div class="empty-state-icon" style="font-size:2rem"><i class="bi bi-person-walking"></i></div>
-                <p style="margin:0" class="fs-sm">No workouts yet. <a href="/gym/today.php">Log one!</a></p>
+                <p style="margin:0" class="fs-sm">No workouts yet. <a href="${ftUrl('/today.php')}">Log one!</a></p>
             </div>`;
         return;
     }

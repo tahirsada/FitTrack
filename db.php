@@ -31,8 +31,9 @@ function get_db(): PDO {
         $pdo->exec('PRAGMA journal_mode=WAL');
         $pdo->exec('PRAGMA foreign_keys=ON');
 
-        // Auto-create all tables
+        // Auto-create all tables, then apply incremental migrations
         create_tables($pdo);
+        migrate_schema($pdo);
 
         return $pdo;
     } catch (PDOException $e) {
@@ -177,6 +178,24 @@ function create_tables(PDO $pdo): void {
     ");
 }
 
+/**
+ * Apply incremental, idempotent schema migrations to existing databases.
+ * CREATE TABLE IF NOT EXISTS never adds columns to an already-created table,
+ * so new columns are added here via ALTER TABLE only when missing.
+ */
+function migrate_schema(PDO $pdo): void {
+    $cols = array_column(
+        $pdo->query('PRAGMA table_info(profile)')->fetchAll(),
+        'name'
+    );
+    if (!in_array('carb_target_g', $cols, true)) {
+        $pdo->exec('ALTER TABLE profile ADD COLUMN carb_target_g INTEGER NOT NULL DEFAULT 0');
+    }
+    if (!in_array('fat_target_g', $cols, true)) {
+        $pdo->exec('ALTER TABLE profile ADD COLUMN fat_target_g INTEGER NOT NULL DEFAULT 0');
+    }
+}
+
 // ─── Helper: send a JSON response and exit ────────────────────────────────────
 function json_response(mixed $data, int $status = 200): never {
     http_response_code($status);
@@ -188,6 +207,20 @@ function json_response(mixed $data, int $status = 200): never {
 // ─── Helper: get today's date in Y-m-d format ────────────────────────────────
 function today(): string {
     return date('Y-m-d');
+}
+
+/**
+ * Validate / normalize a Y-m-d date string.
+ * Returns the date if it is a real calendar date, otherwise the fallback
+ * (defaults to today). Guards every API that filters by `date`.
+ */
+function valid_date(?string $date, ?string $fallback = null): string {
+    $fallback ??= today();
+    if (!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        return $fallback;
+    }
+    [$y, $m, $d] = array_map('intval', explode('-', $date));
+    return checkdate($m, $d, $y) ? $date : $fallback;
 }
 
 // ─── Calorie Engine Functions ─────────────────────────────────────────────────
@@ -259,5 +292,18 @@ function get_profile(): array {
     $row['bmr']             = (int)round(calculate_bmr($row['weight_kg'], $row['height_cm'], $row['age'], $row['gender']));
     $row['tdee']            = (int)round(calculate_tdee($row['bmr'], $row['activity_level']));
     $row['calorie_target']  = calculate_calorie_target($row['tdee'], $row['goal']);
+
+    // Raw stored macro targets (0 = "auto"); kept so the profile form can show
+    // the user's actual setting rather than the derived number.
+    $row['carb_target_set'] = (int)($row['carb_target_g'] ?? 0);
+    $row['fat_target_set']  = (int)($row['fat_target_g']  ?? 0);
+
+    // Effective macro targets: use stored values, else derive from the calorie target.
+    $row['carb_target_g'] = $row['carb_target_set'] > 0
+        ? $row['carb_target_set']
+        : (int)round(($row['calorie_target'] * CARB_CALORIE_RATIO) / 4);
+    $row['fat_target_g'] = $row['fat_target_set'] > 0
+        ? $row['fat_target_set']
+        : (int)round(($row['calorie_target'] * FAT_CALORIE_RATIO) / 9);
     return $row;
 }

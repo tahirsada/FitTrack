@@ -126,58 +126,71 @@ const Toast = (() => {
     return { show };
 })();
 
+/* ── Portable Base Path ──────────────────────────────────── */
+// window.FT_BASE is injected by includes/layout.php (auto-detected server-side),
+// so the app works in any folder/host. ftUrl() resolves an app path against it
+// and transparently strips the legacy "/gym" prefix used throughout the JS.
+const FT_BASE = (window.FT_BASE ?? '').replace(/\/+$/, '');
+function ftUrl(path) {
+    if (typeof path !== 'string') return path;
+    if (/^https?:\/\//i.test(path)) return path;     // absolute URL — leave as-is
+    let p = path.replace(/^\/gym(?=\/|$)/, '');       // drop legacy /gym prefix
+    if (!p.startsWith('/')) p = '/' + p;
+    return FT_BASE + p;
+}
+
 /* ── API Helpers ─────────────────────────────────────────── */
+// Every method resolves its URL via ftUrl(), so call sites can keep using
+// paths like '/gym/api/dashboard.php' or '/api/dashboard.php' interchangeably.
+async function apiFetch(url, options) {
+    const res = await fetch(ftUrl(url), options);
+    if (!res.ok) {
+        let msg = `HTTP ${res.status}`;
+        try {
+            const body = await res.json();
+            if (body && body.error) msg = body.error;
+        } catch { /* non-JSON error body */ }
+        throw new Error(msg);
+    }
+    return res.json();
+}
+
 const API = {
     /**
      * GET request to a PHP API endpoint.
-     * @param {string} url — e.g. '/gym/api/dashboard.php'
+     * @param {string} url — e.g. '/api/dashboard.php'
      * @param {object} params — query params
      */
     async get(url, params = {}) {
         const qs = new URLSearchParams(params).toString();
-        const fullUrl = qs ? `${url}?${qs}` : url;
-        const res = await fetch(fullUrl);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
+        return apiFetch(qs ? `${url}?${qs}` : url);
     },
 
-    /**
-     * POST JSON to a PHP API endpoint.
-     */
+    /** POST JSON to a PHP API endpoint. */
     async post(url, data = {}) {
-        const res = await fetch(url, {
+        return apiFetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
     },
 
-    /**
-     * DELETE request.
-     */
+    /** DELETE request. */
     async delete(url, data = {}) {
-        const res = await fetch(url, {
+        return apiFetch(url, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
     },
 
-    /**
-     * PUT request.
-     */
+    /** PUT request. */
     async put(url, data = {}) {
-        const res = await fetch(url, {
+        return apiFetch(url, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
     }
 };
 

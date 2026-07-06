@@ -7,7 +7,7 @@ $db     = get_db();
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
-    $date = $_GET['date'] ?? today();
+    $date = valid_date($_GET['date'] ?? null);
     $stmt = $db->prepare('SELECT SUM(amount_liters) as total FROM water_logs WHERE date = ?');
     $stmt->execute([$date]);
     $total = (float)$stmt->fetchColumn();
@@ -21,7 +21,7 @@ if ($method === 'POST') {
     $amount = (float)($d['amount_liters'] ?? 0);
     if ($amount <= 0) json_response(['error' => 'Amount required'], 422);
     $stmt = $db->prepare('INSERT INTO water_logs (date, amount_liters) VALUES (?, ?)');
-    $stmt->execute([$d['date'] ?? today(), $amount]);
+    $stmt->execute([valid_date($d['date'] ?? null), $amount]);
     json_response(['success' => true, 'id' => $db->lastInsertId()], 201);
 }
 

@@ -13,7 +13,7 @@ if ($method === 'GET') {
         $row = $stmt->fetch();
         json_response($row ?: ['error' => 'Not found'], $row ? 200 : 404);
     }
-    $date = $_GET['date'] ?? today();
+    $date = valid_date($_GET['date'] ?? null);
     $stmt = $db->prepare('SELECT * FROM meal_logs WHERE date = ? ORDER BY meal_type, id ASC');
     $stmt->execute([$date]);
     $rows = $stmt->fetchAll();
@@ -43,7 +43,7 @@ if ($method === 'POST') {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ');
     $stmt->execute([
-        $d['date']       ?? today(),
+        valid_date($d['date'] ?? null),
         $d['meal_type']  ?? 'snack',
         $name,
         (float)($d['quantity_g'] ?? 100),
@@ -67,7 +67,7 @@ if ($method === 'PUT') {
         WHERE id=?
     ');
     $stmt->execute([
-        $d['date']       ?? today(),
+        valid_date($d['date'] ?? null),
         $d['meal_type']  ?? 'snack',
         trim($d['food_name'] ?? ''),
         (float)($d['quantity_g'] ?? 100),

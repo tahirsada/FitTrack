@@ -439,7 +439,7 @@ async function loadNotes() {
     if (!el) return;
     // Attempt fetch
     try {
-        const res = await fetch(`/gym/api/notes.php?date=${logDate}`);
+        const res = await fetch(ftUrl(`/api/notes.php?date=${logDate}`));
         if (res.ok) {
             const notes = await res.json();
             renderNotes(notes);

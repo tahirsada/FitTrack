@@ -413,5 +413,5 @@ layout_header("Today's Progress", $activePage);
     </div>
 </div>
 
-<script src="/gym/assets/js/today.js"></script>
+<script src="<?= base_url() ?>/assets/js/today.js"></script>
 <?php layout_footer(); ?>

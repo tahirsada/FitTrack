@@ -195,5 +195,5 @@ layout_header('Weight & Body', $activePage);
     </div>
 </div>
 
-<script src="/gym/assets/js/weight.js"></script>
+<script src="<?= base_url() ?>/assets/js/weight.js"></script>
 <?php layout_footer(); ?>

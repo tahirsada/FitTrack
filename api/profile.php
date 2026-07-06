@@ -21,6 +21,9 @@ if ($method === 'POST') {
     $goal   = $d['goal']            ?? 'maintenance';
     $name   = trim($d['name']       ?? 'User');
     $protein = (int)($d['protein_target_g'] ?? 0);
+    // Macro targets: 0 means "auto-derive" (handled in get_profile()).
+    $carb   = max(0, (int)($d['carb_target_g'] ?? 0));
+    $fat    = max(0, (int)($d['fat_target_g']  ?? 0));
 
     // Auto-calculate calorie target
     $bmr    = calculate_bmr($weight, $height, $age, $gender);
@@ -35,9 +38,20 @@ if ($method === 'POST') {
     $stmt = $db->prepare('
         UPDATE profile SET name=?, age=?, gender=?, height_cm=?, weight_kg=?,
                activity_level=?, goal=?, calorie_target=?, protein_target_g=?,
+               carb_target_g=?, fat_target_g=?,
                updated_at=datetime("now") WHERE id=1
     ');
-    $stmt->execute([$name, $age, $gender, $height, $weight, $level, $goal, $target, $protein]);
+    $stmt->execute([$name, $age, $gender, $height, $weight, $level, $goal, $target, $protein, $carb, $fat]);
 
-    json_response(['success' => true, 'bmr' => (int)$bmr, 'tdee' => (int)$tdee, 'calorie_target' => $target]);
+    // Re-read so derived macro targets are returned even when stored as 0 (auto).
+    $fresh = get_profile();
+    json_response([
+        'success'        => true,
+        'bmr'            => (int)$bmr,
+        'tdee'           => (int)$tdee,
+        'calorie_target' => $target,
+        'protein_target_g' => $fresh['protein_target_g'],
+        'carb_target_g'  => $fresh['carb_target_g'],
+        'fat_target_g'   => $fresh['fat_target_g'],
+    ]);
 }

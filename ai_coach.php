@@ -7,7 +7,8 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/includes/layout.php';
 
 $activePage = 'ai_coach';
-$hasApiKey  = !empty(OPENAI_API_KEY);
+$hasApiKey  = ai_configured();
+$aiModel    = ai_model_label();
 layout_header('AI Coach', $activePage);
 ?>
 
@@ -16,12 +17,12 @@ layout_header('AI Coach', $activePage);
         <h2 class="fw-800" style="font-size:1.4rem">AI Fitness Coach</h2>
         <p class="text-muted-ft fs-sm mb-0">
             <?= $hasApiKey
-                ? 'Powered by ' . OPENAI_MODEL . ' — asks about your actual data.'
+                ? 'Powered by ' . htmlspecialchars($aiModel) . ' — asks about your actual data.'
                 : 'Manual mode — enter a prompt and write/save your own plan.' ?>
         </p>
     </div>
     <div class="d-flex gap-2">
-        <a href="/gym/profile.php" class="btn btn-ghost btn-sm">
+        <a href="<?= base_url() ?>/profile.php" class="btn btn-ghost btn-sm">
             <i class="bi bi-person-gear"></i> My Profile
         </a>
         <button class="btn btn-ghost btn-sm" id="viewPlansBtn" onclick="loadSavedPlans()">
@@ -35,9 +36,9 @@ layout_header('AI Coach', $activePage);
 <div class="alert alert-info d-flex align-items-center gap-2 mb-4 animate-fade-in" role="alert">
     <i class="bi bi-info-circle-fill fs-sm"></i>
     <div>
-        <strong>Running in Manual Mode</strong> — No OpenAI API key configured.
-        Open <code>config.php</code> and paste your key in <code>OPENAI_API_KEY</code> to enable AI responses.
-        <a href="https://platform.openai.com/api-keys" target="_blank" class="ms-1">Get a key →</a>
+        <strong>Running in Manual Mode</strong> — No AI API key configured.
+        Open <code>config.php</code> and paste a key into <code>ANTHROPIC_API_KEY</code> (Claude) or <code>OPENAI_API_KEY</code> to enable AI responses.
+        <a href="https://console.anthropic.com/settings/keys" target="_blank" class="ms-1">Get a Claude key →</a>
     </div>
 </div>
 <?php endif; ?>
@@ -95,7 +96,7 @@ layout_header('AI Coach', $activePage);
                             </div>
                             <div>
                                 <div class="fw-600 fs-sm">AI Coach</div>
-                                <div class="fs-xs text-muted-ft" id="aiModelLabel"><?= $hasApiKey ? OPENAI_MODEL : 'Manual Mode' ?></div>
+                                <div class="fs-xs text-muted-ft" id="aiModelLabel"><?= htmlspecialchars($aiModel) ?></div>
                             </div>
                         </div>
                         <div class="d-flex gap-2" id="aiActions" style="display:none!important">
@@ -182,5 +183,5 @@ layout_header('AI Coach', $activePage);
     </div>
 </div>
 
-<script src="/gym/assets/js/ai_coach.js"></script>
+<script src="<?= base_url() ?>/assets/js/ai_coach.js"></script>
 <?php layout_footer(); ?>

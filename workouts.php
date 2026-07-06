@@ -176,5 +176,5 @@ layout_header('Workout Tracker', $activePage);
     </div>
 </div>
 
-<script src="/gym/assets/js/workouts.js"></script>
+<script src="<?= base_url() ?>/assets/js/workouts.js"></script>
 <?php layout_footer(); ?>

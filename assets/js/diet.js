@@ -27,17 +27,19 @@ function renderDietStats(data) {
     document.getElementById('dCarbs').textContent    = carbs + 'g';
     document.getElementById('dFat').textContent      = fat + 'g';
 
-    const calTarget  = profile.calorie_target  || 2000;
+    const calTarget  = profile.calorie_target   || 2000;
     const protTarget = profile.protein_target_g || 150;
+    const carbTarget = profile.carb_target_g    || 250;
+    const fatTarget  = profile.fat_target_g     || 65;
 
     document.getElementById('calPctBar').style.width    = `${Math.min((cal/calTarget)*100,110)}%`;
     document.getElementById('calPctLabel').textContent  = `${cal} / ${calTarget} kcal`;
     document.getElementById('protPctBar').style.width   = `${Math.min((protein/protTarget)*100,100)}%`;
     document.getElementById('protPctLabel').textContent = `${protein} / ${protTarget}g`;
-    document.getElementById('carbPctBar').style.width   = `${Math.min((carbs/250)*100,100)}%`;
-    document.getElementById('carbPctLabel').textContent = `${carbs} / 250g`;
-    document.getElementById('fatPctBar').style.width    = `${Math.min((fat/65)*100,100)}%`;
-    document.getElementById('fatPctLabel').textContent  = `${fat} / 65g`;
+    document.getElementById('carbPctBar').style.width   = `${Math.min((carbs/carbTarget)*100,100)}%`;
+    document.getElementById('carbPctLabel').textContent = `${carbs} / ${carbTarget}g`;
+    document.getElementById('fatPctBar').style.width    = `${Math.min((fat/fatTarget)*100,100)}%`;
+    document.getElementById('fatPctLabel').textContent  = `${fat} / ${fatTarget}g`;
 
     // Over target indicator
     if (cal > calTarget + 100) {
@@ -111,10 +113,8 @@ async function loadDietChart() {
             labels.push(formatDateShort(d.toISOString().split('T')[0]));
         }
 
-        // Fetch per-day data
-        const resp = await fetch('/gym/api/analytics.php?period=weekly');
-        // Simple approach: use dashboard-style data
-        const calResp = await API.get('/gym/api/dashboard.php', {});
+        // Use dashboard-style per-day calorie data
+        const calResp = await API.get('/api/dashboard.php', {});
         const trend = calResp.charts?.calorie_trend || [];
 
         const dayMap = {};

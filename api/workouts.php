@@ -21,7 +21,7 @@ if ($method === 'GET') {
     }
     if (isset($_GET['date'])) {
         $stmt = $db->prepare('SELECT * FROM workouts WHERE date = ? ORDER BY id ASC');
-        $stmt->execute([$_GET['date']]);
+        $stmt->execute([valid_date($_GET['date'])]);
         json_response($stmt->fetchAll());
     }
     // Default: last 50 workouts
@@ -35,7 +35,7 @@ if ($method === 'POST') {
     $d = json_decode(file_get_contents('php://input'), true) ?? [];
     $name     = trim($d['exercise_name'] ?? '');
     $group    = trim($d['muscle_group']  ?? 'default');
-    $date     = $d['date']               ?? today();
+    $date     = valid_date($d['date'] ?? null);
     $sets     = (int)($d['sets']         ?? 1);
     $reps     = (int)($d['reps']         ?? 0);
     $weightKg = (float)($d['weight_kg']  ?? 0);
@@ -76,7 +76,7 @@ if ($method === 'PUT') {
         WHERE id=?
     ');
     $stmt->execute([
-        $d['date']          ?? today(),
+        valid_date($d['date'] ?? null),
         trim($d['exercise_name'] ?? ''),
         $group,
         (int)($d['sets']    ?? 1),

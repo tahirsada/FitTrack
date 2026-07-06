@@ -128,5 +128,5 @@ layout_header('Goals', $activePage);
     </div>
 </div>
 
-<script src="/gym/assets/js/goals.js"></script>
+<script src="<?= base_url() ?>/assets/js/goals.js"></script>
 <?php layout_footer(); ?>

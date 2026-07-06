@@ -3,12 +3,12 @@
  * api/dashboard.php — Dashboard Summary API
  * -------------------------------------------
  * Returns all data needed for the dashboard in one JSON call.
- * GET /gym/api/dashboard.php?date=YYYY-MM-DD (defaults to today)
+ * GET api/dashboard.php?date=YYYY-MM-DD (defaults to today)
  */
 require_once __DIR__ . '/../db.php';
 
 $db   = get_db();
-$date = $_GET['date'] ?? today();
+$date = valid_date($_GET['date'] ?? null);
 
 // ── Profile ──────────────────────────────────────────────────────────────────
 $profile = get_profile();

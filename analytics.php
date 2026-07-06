@@ -65,5 +65,5 @@ layout_header('Progress Analytics', $activePage);
     </div>
 </div>
 
-<script src="/gym/assets/js/analytics.js"></script>
+<script src="<?= base_url() ?>/assets/js/analytics.js"></script>
 <?php layout_footer(); ?>

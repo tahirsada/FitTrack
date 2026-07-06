@@ -83,7 +83,7 @@ $profile = get_profile();
             <div class="col-4">
                 <div class="d-flex justify-content-between mb-1">
                     <span class="fs-xs fw-600 text-muted-ft">Carbs</span>
-                    <span class="fs-xs" id="carbPctLabel">0 / 250g</span>
+                    <span class="fs-xs" id="carbPctLabel">0 / <?= $profile['carb_target_g'] ?>g</span>
                 </div>
                 <div class="progress" style="height:6px">
                     <div class="progress-bar blue" id="carbPctBar" style="width:0%"></div>
@@ -92,7 +92,7 @@ $profile = get_profile();
             <div class="col-4">
                 <div class="d-flex justify-content-between mb-1">
                     <span class="fs-xs fw-600 text-muted-ft">Fat</span>
-                    <span class="fs-xs" id="fatPctLabel">0 / 65g</span>
+                    <span class="fs-xs" id="fatPctLabel">0 / <?= $profile['fat_target_g'] ?>g</span>
                 </div>
                 <div class="progress" style="height:6px">
                     <div class="progress-bar orange" id="fatPctBar" style="width:0%"></div>
@@ -191,5 +191,5 @@ $profile = get_profile();
     </div>
 </div>
 
-<script src="/gym/assets/js/diet.js"></script>
+<script src="<?= base_url() ?>/assets/js/diet.js"></script>
 <?php layout_footer(); ?>

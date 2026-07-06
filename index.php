@@ -21,7 +21,7 @@ layout_header('Dashboard', $activePage);
     <div class="d-flex align-items-center gap-8">
         <input type="date" id="dashDate" class="form-control" style="width:160px"
                value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>">
-        <a href="/gym/today.php" class="btn btn-primary d-flex align-items-center gap-2">
+        <a href="<?= base_url() ?>/today.php" class="btn btn-primary d-flex align-items-center gap-2">
             <i class="bi bi-plus-lg"></i>
             <span class="d-none d-sm-inline">Log Today</span>
         </a>
@@ -307,12 +307,12 @@ layout_header('Dashboard', $activePage);
                 <div class="card-body">
                     <div class="section-header" style="margin-bottom:16px">
                         <div class="section-title"><i class="bi bi-trophy-fill"></i> Active Goals</div>
-                        <a href="/gym/goals.php" class="btn btn-ghost btn-sm">View All</a>
+                        <a href="<?= base_url() ?>/goals.php" class="btn btn-ghost btn-sm">View All</a>
                     </div>
                     <div id="goalsListDash">
                         <div class="empty-state" style="padding:24px 0">
                             <div class="empty-state-icon" style="font-size:2rem"><i class="bi bi-trophy"></i></div>
-                            <p style="margin:0" class="fs-sm">No active goals yet. <a href="/gym/goals.php">Set one!</a></p>
+                            <p style="margin:0" class="fs-sm">No active goals yet. <a href="<?= base_url() ?>/goals.php">Set one!</a></p>
                         </div>
                     </div>
                 </div>
@@ -325,12 +325,12 @@ layout_header('Dashboard', $activePage);
                 <div class="card-body">
                     <div class="section-header" style="margin-bottom:16px">
                         <div class="section-title"><i class="bi bi-activity"></i> Recent Workouts</div>
-                        <a href="/gym/workouts.php" class="btn btn-ghost btn-sm">View All</a>
+                        <a href="<?= base_url() ?>/workouts.php" class="btn btn-ghost btn-sm">View All</a>
                     </div>
                     <div id="recentWorkoutsDash">
                         <div class="empty-state" style="padding:24px 0">
                             <div class="empty-state-icon" style="font-size:2rem"><i class="bi bi-person-walking"></i></div>
-                            <p style="margin:0" class="fs-sm">No workouts yet. <a href="/gym/today.php">Log one!</a></p>
+                            <p style="margin:0" class="fs-sm">No workouts yet. <a href="<?= base_url() ?>/today.php">Log one!</a></p>
                         </div>
                     </div>
                 </div>
@@ -340,5 +340,5 @@ layout_header('Dashboard', $activePage);
 
 </div><!-- /dashContent -->
 
-<script src="/gym/assets/js/dashboard.js"></script>
+<script src="<?= base_url() ?>/assets/js/dashboard.js"></script>
 <?php layout_footer(); ?>
